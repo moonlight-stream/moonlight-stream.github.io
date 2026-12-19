@@ -1,0 +1,39 @@
+name: Test SDL_GameControllerDB
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-gamecontrollerdb:
+    name: Test SDL_GameControllerDB
+    runs-on: ubuntu-26.04
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install PySDL2 and PySDL3
+        run: |
+          python -m pip install --upgrade pip
+          pip install pysdl2 pysdl2-dll PySDL3
+
+      - name: Test mapping database with SDL2
+        run: python .github/scripts/test_gamecontrollerdb.py --sdl 2
+
+      - name: Test mapping database with SDL3
+        run: python .github/scripts/test_gamecontrollerdb.py --sdl 3
